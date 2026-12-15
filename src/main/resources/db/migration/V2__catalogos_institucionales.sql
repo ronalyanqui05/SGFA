@@ -1,3 +1,9 @@
+-- Fase 2: institucion y catalogos academicos (programas, planes, ciclos,
+-- cursos y su relacion plan_cursos). Un programa puede tener varios planes
+-- de estudio a lo largo del tiempo (Plan 2019, Plan 2020, Plan 2024...);
+-- cada plan define sus propios ciclos y, via plan_cursos, que cursos
+-- corresponden a cada ciclo de ESE plan especifico.
+
 CREATE TABLE instituciones (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre     TEXT NOT NULL,
@@ -51,6 +57,7 @@ CREATE TABLE ciclos (
 );
 CREATE INDEX idx_ciclos_plan_estudio ON ciclos(plan_estudio_id);
 
+-- Catalogo de cursos, reutilizable entre distintos planes de estudio.
 CREATE TABLE cursos (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     codigo     TEXT NOT NULL UNIQUE,
@@ -63,6 +70,7 @@ CREATE TABLE cursos (
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Que cursos corresponden a cada ciclo de cada plan de estudio especifico.
 CREATE TABLE plan_cursos (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     plan_estudio_id INTEGER NOT NULL REFERENCES planes_estudio(id),

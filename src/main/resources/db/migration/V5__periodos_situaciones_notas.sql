@@ -1,3 +1,9 @@
+-- Fase 2: periodos academicos, situaciones academicas (catalogo
+-- configurable, no un enum fijo en el codigo) y registros academicos
+-- (notas). El ponderado (nota x creditos) NUNCA se guarda como columna:
+-- se calcula en el servicio de la Fase 8 a partir de nota_final y de los
+-- creditos del curso via plan_curso_id.
+
 CREATE TABLE periodos_academicos (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre       TEXT NOT NULL UNIQUE,
@@ -10,6 +16,8 @@ CREATE TABLE periodos_academicos (
     updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Catalogo ampliable desde Configuracion (seccion 26 del pedido original),
+-- no un CHECK constraint fijo: nuevas situaciones se agregan como filas.
 CREATE TABLE situaciones_academicas (
     id                    INTEGER PRIMARY KEY AUTOINCREMENT,
     codigo                TEXT NOT NULL UNIQUE,

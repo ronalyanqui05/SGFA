@@ -6,6 +6,15 @@
               leftMargin="40" rightMargin="40" topMargin="16" bottomMargin="14"
               uuid="d3b4a2e0-1a2b-4c3d-9e0f-123456789abc">
 
+    <!--
+        fontName es el nombre de familia AWT usado para medir y maquetar
+        el texto en Graphics2D: debe ser una familia logica que el JVM
+        siempre resuelva ("SansSerif"), NO el nombre de una fuente PDF
+        como "Helvetica Bold" (JRFontNotFoundException en tiempo de
+        llenado). pdfFontName es un nombre de fuente estandar PDF14,
+        totalmente independiente, usado solo al exportar; ahi si es
+        valido "Helvetica-Bold". isBold controla el estilo en ambos.
+    -->
     <style name="Base" isDefault="true" fontName="SansSerif" fontSize="9"
            pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
     <style name="Titulo" fontName="SansSerif" isBold="true" fontSize="16"
@@ -21,7 +30,10 @@
     <style name="Cursiva" fontName="SansSerif" isItalic="true" fontSize="8"
            pdfFontName="Helvetica-Oblique" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
 
+    <!-- null hasta que el usuario confirma la ficha (Fase 12): la vista previa muestra un aviso de borrador en su lugar. -->
     <parameter name="correlativo" class="java.lang.String"/>
+    <!-- Opcional: reemplaza el aviso de borrador cuando la ficha sale dentro de un reporte interno (fichas del grupo). -->
+    <parameter name="leyendaSinCorrelativo" class="java.lang.String"/>
     <parameter name="institucionNombre" class="java.lang.String"/>
     <parameter name="institucionSiglas" class="java.lang.String"/>
     <parameter name="institucionDireccion" class="java.lang.String"/>
@@ -46,6 +58,8 @@
     <field name="totalCreditosCiclo" class="java.lang.Integer"/>
     <field name="sumaPonderadaCiclo" class="java.lang.Double"/>
 
+    <!-- keepTogether: si un ciclo no cabe completo en lo que queda de la hoja, pasa entero a la siguiente
+         (evita un titulo de ciclo huerfano al pie de pagina). -->
     <group name="GrupoCiclo" keepTogether="true">
         <groupExpression><![CDATA[$F{cicloNumero}]]></groupExpression>
         <groupHeader>
@@ -86,12 +100,8 @@
                     <text><![CDATA[Puntaje]]></text>
                 </staticText>
                 <staticText>
-                    <reportElement x="398" y="14" width="52" height="11" style="Encabezado"/>
-                    <text><![CDATA[Fecha]]></text>
-                </staticText>
-                <staticText>
-                    <reportElement x="455" y="14" width="60" height="11" style="Encabezado"/>
-                    <text><![CDATA[Observaciones]]></text>
+                    <reportElement x="398" y="14" width="117" height="11" style="Encabezado"/>
+                    <text><![CDATA[Fecha / Observaciones]]></text>
                 </staticText>
                 <line>
                     <reportElement x="0" y="26" width="515" height="1"/>
@@ -140,7 +150,7 @@
                 </reportElement>
                 <imageExpression><![CDATA[$P{logoPath}]]></imageExpression>
             </image>
-
+            <!-- Nombre centrado respecto a la hoja (x 78..437 es simetrico sobre 515) y fuera del area del logo. Sin direccion. -->
             <textField isStretchWithOverflow="true">
                 <reportElement x="78" y="12" width="359" height="14" style="Institucion"/>
                 <textElement textAlignment="Center"/>
@@ -163,7 +173,7 @@
                     <printWhenExpression><![CDATA[$P{correlativo} == null]]></printWhenExpression>
                 </reportElement>
                 <textElement textAlignment="Center"/>
-                <textFieldExpression><![CDATA["BORRADOR - VISTA PREVIA, no es un documento oficial"]]></textFieldExpression>
+                <textFieldExpression><![CDATA[$P{leyendaSinCorrelativo} != null ? $P{leyendaSinCorrelativo} : "BORRADOR - VISTA PREVIA, no es un documento oficial"]]></textFieldExpression>
             </textField>
             <line>
                 <reportElement x="0" y="80" width="515" height="1"/>
@@ -191,6 +201,7 @@
         </band>
     </title>
 
+    <!-- Encabezado de la hoja 2 en adelante: en cursiva, con aire debajo y una linea tenue (gris claro). -->
     <pageHeader>
         <band height="26">
             <printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
@@ -228,13 +239,10 @@
                 <textElement textAlignment="Right"/>
                 <textFieldExpression><![CDATA[$F{ponderado} == null ? "-" : new java.text.DecimalFormat("0.0").format($F{ponderado})]]></textFieldExpression>
             </textField>
-            <textField>
-                <reportElement x="398" y="0" width="52" height="11" style="Pequena"/>
-                <textFieldExpression><![CDATA[$F{fechaRegistro} == null ? "-" : $F{fechaRegistro}]]></textFieldExpression>
-            </textField>
+            <!-- La observacion escrita sustituye a la fecha. Ocupa las dos columnas (117 de ancho) y, si es larga, la fila crece hacia abajo. -->
             <textField isStretchWithOverflow="true">
-                <reportElement x="455" y="0" width="60" height="11" style="Pequena"/>
-                <textFieldExpression><![CDATA[$F{observacion} == null ? "" : $F{observacion}]]></textFieldExpression>
+                <reportElement x="398" y="0" width="117" height="11" style="Pequena"/>
+                <textFieldExpression><![CDATA[($F{observacion} != null && !$F{observacion}.isBlank()) ? $F{observacion} : ($F{fechaRegistro} == null ? "-" : $F{fechaRegistro})]]></textFieldExpression>
             </textField>
         </band>
     </detail>

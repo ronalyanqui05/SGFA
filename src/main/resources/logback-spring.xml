@@ -2,8 +2,8 @@
 <configuration>
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 
-    <springProperty scope="context" name="SGFA_LOGS_DIR" source="sgfa.logs-dir"
-                     defaultValue="${user.home}/.sgfa/logs"/>
+    <springProperty scope="context" name="SIGFA_LOGS_DIR" source="sigfa.logs-dir"
+                     defaultValue="${user.home}/.sigfa/logs"/>
 
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
@@ -12,9 +12,9 @@
     </appender>
 
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${SGFA_LOGS_DIR}/sgfa.log</file>
+        <file>${SIGFA_LOGS_DIR}/sigfa.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${SGFA_LOGS_DIR}/sgfa-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <fileNamePattern>${SIGFA_LOGS_DIR}/sigfa-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
             <maxFileSize>10MB</maxFileSize>
             <maxHistory>30</maxHistory>
         </rollingPolicy>

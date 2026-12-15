@@ -1,0 +1,627 @@
+/*
+ * Hoja de estilos global de SIGFA. Se registra una sola vez, de forma
+ * centralizada, en NavigationService (ventana principal, cada vista del
+ * dashboard y cada dialogo/ventana nueva) -- asi TODAS las pantallas,
+ * actuales y futuras, heredan la misma paleta/tipografia/componentes sin
+ * tener que tocar cada FXML uno por uno.
+ *
+ * Paleta y tonos (radios, espaciados, "chips", tarjetas) tomados como
+ * referencia de un sistema de diseño tipo AtlantaFX Primer (tokens
+ * -color-bg-*/-color-fg-*/-color-accent-*), pero definidos aqui mismo
+ * como variables -sigfa-* porque SIGFA no usa AtlantaFX. El modo oscuro
+ * NO duplica las reglas de cada componente: se limita a redefinir estos
+ * mismos tokens en ".root.dark" (ver ThemeService, que agrega/quita esa
+ * styleClass en el nodo raiz de cada ventana), y como todo el CSS de abajo
+ * consume los tokens -sigfa-*, el cambio de tema se propaga solo.
+ */
+
+.root {
+    /* El fondo de pagina lleva un tinte azulado claro, a proposito distinto
+       del blanco de las tarjetas/superficies -- si ambos quedan casi
+       iguales (p.ej. #F6F8FA contra #FFFFFF) la pantalla se ve "toda
+       blanca" y se pierde la jerarquia visual entre pagina y tarjeta. */
+    -sigfa-bg-subtle: #DCE8F7;
+    -sigfa-bg-default: #FFFFFF;
+    /* Superficie de botones/campos: distinta tanto de la pagina (bg-subtle)
+       como de las tarjetas blancas (bg-default), para que un boton dentro
+       de una tarjeta blanca no quede "blanco sobre blanco". */
+    -sigfa-bg-raised: #EEF4FC;
+    -sigfa-bg-emphasis: #0B1020;
+    -sigfa-border-muted: #C2D3E8;
+    -sigfa-border-default: #6D90BC;
+    -sigfa-fg-default: #16233A;
+    -sigfa-fg-muted: #4D6179;
+    -sigfa-fg-subtle: #7891AB;
+    -sigfa-fg-emphasis: #FFFFFF;
+    -sigfa-accent-fg: #1D63BD;
+    -sigfa-accent-emphasis: #2A78D6;
+    -sigfa-accent-subtle: rgba(42, 120, 214, 0.14);
+    -sigfa-accent-muted: rgba(42, 120, 214, 0.40);
+    -sigfa-danger-fg: #CF222E;
+    -sigfa-danger-subtle: rgba(207, 34, 46, 0.09);
+    -sigfa-danger-emphasis: #CF222E;
+    -sigfa-success-fg: #1A7F37;
+    -sigfa-success-subtle: rgba(26, 127, 55, 0.12);
+    -sigfa-warning-fg: #9A6700;
+    -sigfa-warning-subtle: rgba(154, 103, 0, 0.14);
+    -sigfa-shadow: rgba(16, 42, 84, 0.16);
+
+    /* Alias retrocompatibles (pantallas antiguas que aun referencian estos
+       nombres; apuntan a los tokens de arriba para no duplicar valores). */
+    -sigfa-primary: -sigfa-accent-fg;
+    -sigfa-primary-dark: -sigfa-bg-emphasis;
+    -sigfa-primary-light: -sigfa-accent-subtle;
+    -sigfa-bg: -sigfa-bg-subtle;
+    -sigfa-surface: -sigfa-bg-default;
+    -sigfa-border: -sigfa-border-muted;
+    -sigfa-text: -sigfa-fg-default;
+    -sigfa-text-muted: -sigfa-fg-muted;
+    -sigfa-text-on-primary: -sigfa-fg-emphasis;
+    -sigfa-danger: -sigfa-danger-fg;
+    -sigfa-danger-dark: #B91C1C;
+    -sigfa-warning: -sigfa-warning-fg;
+    -sigfa-accent: -sigfa-success-fg;
+
+    /* Base de Modena: asi los controles que no estilizamos a mano (barras
+       de scroll, checkbox, popups, calendario del DatePicker, menus...)
+       tambien siguen la paleta y el tema. */
+    -fx-base: -sigfa-bg-default;
+    -fx-background: -sigfa-bg-subtle;
+    -fx-control-inner-background: -sigfa-bg-default;
+    -fx-control-inner-background-alt: -sigfa-bg-subtle;
+    -fx-accent: -sigfa-accent-emphasis;
+    -fx-default-button: -sigfa-accent-emphasis;
+    -fx-focus-color: -sigfa-accent-fg;
+    -fx-faint-focus-color: -sigfa-accent-subtle;
+    -fx-selection-bar: -sigfa-accent-muted;
+    -fx-selection-bar-non-focused: -sigfa-accent-subtle;
+    -fx-text-base-color: -sigfa-fg-default;
+    -fx-text-background-color: -sigfa-fg-default;
+    -fx-text-inner-color: -sigfa-fg-default;
+    -fx-prompt-text-fill: -sigfa-fg-subtle;
+    -fx-mark-color: -sigfa-fg-default;
+    -fx-mark-highlight-color: transparent;
+    -fx-box-border: -sigfa-border-muted;
+    -fx-outer-border: -sigfa-border-muted;
+    -fx-inner-border: transparent;
+    -fx-inner-border-horizontal: transparent;
+    -fx-inner-border-bottom: transparent;
+    -fx-shadow-highlight-color: transparent;
+
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: -sigfa-fg-default;
+    -fx-background-color: -sigfa-bg-subtle;
+}
+
+/* ---------- Modo claro (bloque de refuerzo) ---------- */
+/* ThemeService agrega la clase "sigfa-themed" SIEMPRE (claro u oscuro). Sin
+   este segundo bloque de reglas, JavaFX falla en resolver las propiedades
+   personalizadas (-sigfa-*) cuando SOLO ".root" las define -- se ve en el
+   log como "Could not resolve '-sigfa-...'" y deja todos los fondos/bordes
+   sin pintar. Con dos bloques encadenados (".root" + ".root.sigfa-themed",
+   igual que pasa naturalmente con ".root" + ".root.dark") la resolucion
+   funciona. Repite los mismos valores de ".root" a proposito, no son un
+   tema distinto -- es nada mas para que el modo claro tenga la misma
+   "forma" de cascada que el oscuro. */
+.root.sigfa-themed {
+    -sigfa-bg-subtle: #DCE8F7;
+    -sigfa-bg-default: #FFFFFF;
+    -sigfa-bg-raised: #EEF4FC;
+    -sigfa-bg-emphasis: #0B1020;
+    -sigfa-border-muted: #C2D3E8;
+    -sigfa-border-default: #6D90BC;
+    -sigfa-fg-default: #16233A;
+    -sigfa-fg-muted: #4D6179;
+    -sigfa-fg-subtle: #7891AB;
+    -sigfa-fg-emphasis: #FFFFFF;
+    -sigfa-accent-fg: #1D63BD;
+    -sigfa-accent-emphasis: #2A78D6;
+    -sigfa-accent-subtle: rgba(42, 120, 214, 0.14);
+    -sigfa-accent-muted: rgba(42, 120, 214, 0.40);
+    -sigfa-danger-fg: #CF222E;
+    -sigfa-danger-subtle: rgba(207, 34, 46, 0.09);
+    -sigfa-danger-emphasis: #CF222E;
+    -sigfa-success-fg: #1A7F37;
+    -sigfa-success-subtle: rgba(26, 127, 55, 0.12);
+    -sigfa-warning-fg: #9A6700;
+    -sigfa-warning-subtle: rgba(154, 103, 0, 0.14);
+    -sigfa-shadow: rgba(16, 42, 84, 0.16);
+}
+
+/* ---------- Modo oscuro ---------- */
+/* ThemeService agrega/quita esta clase en el nodo raiz de cada ventana. */
+.root.dark {
+    -sigfa-bg-subtle: #0B1020;
+    -sigfa-bg-default: #141B2E;
+    -sigfa-bg-raised: #1C2847;
+    -sigfa-bg-emphasis: #060910;
+    -sigfa-border-muted: rgba(255, 255, 255, 0.09);
+    -sigfa-border-default: rgba(255, 255, 255, 0.22);
+    -sigfa-fg-default: #E6EDF3;
+    -sigfa-fg-muted: #9BA7B4;
+    -sigfa-fg-subtle: #6E7A88;
+    -sigfa-fg-emphasis: #FFFFFF;
+    -sigfa-accent-fg: #58A6FF;
+    -sigfa-accent-emphasis: #2F6FEB;
+    -sigfa-accent-subtle: rgba(88, 166, 255, 0.14);
+    -sigfa-accent-muted: rgba(88, 166, 255, 0.4);
+    -sigfa-danger-fg: #FF7B72;
+    -sigfa-danger-subtle: rgba(255, 123, 114, 0.12);
+    -sigfa-danger-emphasis: #DA3633;
+    -sigfa-success-fg: #3FB950;
+    -sigfa-success-subtle: rgba(63, 185, 80, 0.12);
+    -sigfa-warning-fg: #D29922;
+    -sigfa-warning-subtle: rgba(210, 153, 34, 0.14);
+    -sigfa-shadow: rgba(0, 0, 0, 0.45);
+    -sigfa-danger-dark: #B62324;
+}
+
+.label {
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+.title-label {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+.subtitle-label {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -sigfa-fg-muted;
+}
+
+.section-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+.field-label {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sigfa-fg-muted;
+}
+
+.error-label {
+    -fx-text-fill: -sigfa-danger-fg;
+    -fx-font-size: 12px;
+}
+
+/* ---------- Botones ---------- */
+
+.button {
+    -fx-background-color: -sigfa-bg-raised;
+    -fx-border-color: -sigfa-border-default;
+    -fx-border-width: 1.3px;
+    -fx-border-radius: 9px;
+    -fx-background-radius: 9px;
+    -fx-text-fill: -sigfa-fg-default;
+    -fx-padding: 7 16 7 16;
+    -fx-cursor: hand;
+    -fx-font-size: 12.5px;
+}
+
+.button:hover {
+    -fx-background-color: -sigfa-accent-subtle;
+    -fx-border-color: -sigfa-accent-fg;
+}
+
+.button:pressed {
+    -fx-background-color: -sigfa-accent-muted;
+}
+
+.button:focused {
+    -fx-border-color: -sigfa-accent-fg;
+    -fx-border-width: 1.5px;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+    -fx-cursor: default;
+}
+
+/* El boton marcado defaultButton="true" en cada pantalla (Buscar, Ingresar,
+   Guardar...) se resalta automaticamente como la accion principal. */
+.button:default {
+    -fx-background-color: -sigfa-accent-emphasis;
+    -fx-border-color: -sigfa-accent-emphasis;
+    -fx-text-fill: -sigfa-fg-emphasis;
+    -fx-font-weight: bold;
+}
+
+.button:default:hover {
+    -fx-background-color: derive(-sigfa-accent-emphasis, -10%);
+}
+
+.button:default:pressed {
+    -fx-background-color: derive(-sigfa-accent-emphasis, -20%);
+}
+
+/* Acciones destructivas puntuales (restaurar respaldo, anular ficha). */
+.button-danger {
+    -fx-background-color: -sigfa-danger-subtle;
+    -fx-border-color: -sigfa-danger-fg;
+    -fx-text-fill: -sigfa-danger-fg;
+}
+
+.button-danger:hover {
+    -fx-background-color: -sigfa-danger-emphasis;
+    -fx-border-color: -sigfa-danger-emphasis;
+    -fx-text-fill: white;
+}
+
+.button-danger:pressed {
+    -fx-background-color: derive(-sigfa-danger-emphasis, -15%);
+}
+
+/* ---------- Campos de entrada ---------- */
+
+.text-field, .password-field, .text-area, .combo-box, .date-picker, .choice-box {
+    -fx-background-color: -sigfa-bg-raised;
+    -fx-border-color: -sigfa-border-default;
+    -fx-border-width: 1.3px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-text-fill: -sigfa-fg-default;
+    -fx-padding: 5 8 5 8;
+}
+
+.text-field, .password-field {
+    -fx-highlight-fill: -sigfa-accent-muted;
+    -fx-highlight-text-fill: -sigfa-fg-default;
+}
+
+.text-field:focused, .password-field:focused, .text-area:focused,
+.combo-box:focused, .date-picker:focused, .choice-box:focused {
+    -fx-border-color: -sigfa-accent-fg;
+    -fx-border-width: 1.5px;
+}
+
+.text-area .content {
+    -fx-background-color: transparent;
+}
+
+.combo-box .list-cell, .choice-box .list-cell {
+    -fx-padding: 4 6 4 6;
+    -fx-text-fill: -sigfa-fg-default;
+    -fx-background-color: transparent;
+}
+
+.combo-box-base > .arrow-button, .date-picker > .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.combo-box-popup > .list-view, .date-picker-popup {
+    -fx-background-color: -sigfa-bg-default;
+    -fx-border-color: -sigfa-border-muted;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-effect: dropshadow(gaussian, -sigfa-shadow, 18, 0, 0, 6);
+    /* Limite de alto fijo para que una lista larga (estudiantes, cursos...)
+       siempre muestre su propia barra de desplazamiento en vez de tratar
+       de crecer mas alla de la pantalla -- sin este tope, en pantallas
+       chicas o con el combo cerca del borde no se podia bajar para ver
+       las ultimas opciones. */
+    -fx-max-height: 320px;
+}
+
+.combo-box-popup > .list-view .virtual-flow .scroll-bar:vertical {
+    -fx-opacity: 1;
+    -fx-pref-width: 12px;
+}
+
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+.list-cell:hover, .list-cell:filled:hover {
+    -fx-background-color: -sigfa-bg-subtle;
+}
+
+.list-cell:filled:selected, .list-cell:filled:selected:hover {
+    -fx-background-color: -sigfa-accent-subtle;
+    -fx-text-fill: -sigfa-accent-fg;
+}
+
+.check-box, .radio-button {
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+.check-box .box, .radio-button .radio {
+    -fx-background-color: -sigfa-bg-default;
+    -fx-border-color: -sigfa-border-default;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -sigfa-accent-emphasis;
+    -fx-border-color: -sigfa-accent-emphasis;
+}
+
+/* ---------- Pestañas ---------- */
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.tab-pane > .tab-content-area {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab {
+    -fx-background-color: -sigfa-bg-subtle;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: -sigfa-border-muted -sigfa-border-muted transparent -sigfa-border-muted;
+    -fx-border-radius: 8 8 0 0;
+    -fx-padding: 4 8 4 8;
+}
+
+.tab-pane .tab:hover {
+    -fx-background-color: -sigfa-accent-subtle;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: -sigfa-bg-default;
+    -fx-border-color: -sigfa-accent-fg -sigfa-accent-fg transparent -sigfa-accent-fg;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: -sigfa-fg-muted;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: -sigfa-accent-fg;
+}
+
+/* ---------- Tablas ---------- */
+
+.table-view {
+    -fx-background-color: -sigfa-bg-default;
+    -fx-border-color: -sigfa-border-muted;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-control-inner-background: -sigfa-bg-default;
+    -fx-control-inner-background-alt: -sigfa-bg-subtle;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -sigfa-bg-subtle;
+    -fx-background-radius: 10px 10px 0 0;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 36px;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -sigfa-fg-muted;
+    -fx-font-weight: bold;
+    -fx-font-size: 11.5px;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: -sigfa-fg-muted;
+}
+
+.table-row-cell {
+    -fx-background-color: -sigfa-bg-default;
+    -fx-border-color: transparent transparent -sigfa-border-muted transparent;
+    -fx-table-cell-border-color: transparent;
+    -fx-cell-size: 38px;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: -sigfa-bg-subtle;
+}
+
+.table-row-cell .table-cell {
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: -sigfa-accent-subtle;
+}
+
+.table-row-cell:selected, .table-row-cell:selected:hover {
+    -fx-background-color: -sigfa-accent-muted;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: -sigfa-fg-default;
+}
+
+/* ---------- Scroll ---------- */
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -sigfa-border-default;
+    -fx-background-radius: 6px;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -sigfa-accent-fg;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+/* Barra vertical de tablas/listas largas siempre visible y con ancho
+   suficiente al lado derecho (nunca a 0px/oculta), incluso dentro de un
+   ScrollPane anidado (ver cursos-tab.fxml y similares). */
+.table-view .scroll-bar:vertical, .list-view .scroll-bar:vertical,
+.scroll-pane .scroll-bar:vertical {
+    -fx-opacity: 1;
+    -fx-pref-width: 14px;
+}
+
+.table-view .scroll-bar:vertical .thumb, .list-view .scroll-bar:vertical .thumb,
+.scroll-pane .scroll-bar:vertical .thumb {
+    -fx-background-insets: 2 3 2 3;
+}
+
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ---------- Tooltip / menus ---------- */
+
+.tooltip {
+    -fx-background-color: -sigfa-bg-default;
+    -fx-text-fill: -sigfa-fg-default;
+    -fx-border-color: -sigfa-border-muted;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+}
+
+.context-menu, .menu-item {
+    -fx-background-color: -sigfa-bg-default;
+}
+
+.context-menu {
+    -fx-border-color: -sigfa-border-muted;
+    -fx-border-radius: 6px;
+}
+
+.menu-item .label {
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+.menu-item:focused {
+    -fx-background-color: -sigfa-accent-subtle;
+}
+
+/* ---------- Login ---------- */
+
+.login-brand-panel {
+    /* Color solido (no degradado): mas confiable de renderizar que un
+       linear-gradient de dos tonos y suficiente para distinguir claramente
+       el panel de marca del panel de formulario. */
+    -fx-background-color: -sigfa-bg-emphasis;
+    -fx-padding: 40px;
+}
+
+.brand-title {
+    -fx-font-size: 44px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.brand-subtitle {
+    -fx-font-size: 15px;
+    -fx-text-fill: rgba(255, 255, 255, 0.92);
+    -fx-text-alignment: center;
+}
+
+.brand-tagline {
+    -fx-font-size: 12px;
+    -fx-text-fill: rgba(255, 255, 255, 0.72);
+    -fx-text-alignment: center;
+}
+
+.login-form-panel {
+    -fx-background-color: -sigfa-bg-subtle;
+    -fx-padding: 40px;
+}
+
+.login-card {
+    -fx-background-color: -sigfa-bg-default;
+    -fx-background-radius: 16px;
+    -fx-border-color: -sigfa-border-default;
+    -fx-border-width: 1.3px;
+    -fx-border-radius: 16px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(16, 42, 84, 0.22), 24, 0.1, 0, 6);
+}
+
+.login-button {
+    -fx-font-size: 13.5px;
+    -fx-padding: 9 16 9 16;
+}
+
+.theme-toggle-button {
+    -fx-background-color: -sigfa-bg-raised;
+    -fx-border-color: -sigfa-border-default;
+    -fx-border-width: 1.3px;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-text-fill: -sigfa-fg-muted;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 14 6 14;
+}
+
+.theme-toggle-button:hover {
+    -fx-background-color: -sigfa-accent-subtle;
+    -fx-border-color: -sigfa-accent-fg;
+    -fx-text-fill: -sigfa-accent-fg;
+}
+
+/* ---------- Dialogos / Alert ---------- */
+
+.dialog-pane {
+    -fx-background-color: -sigfa-bg-default;
+    -fx-border-color: -sigfa-border-muted;
+    -fx-border-width: 1px;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 8 4 4 4;
+}
+
+.dialog-pane .content.label {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+.dialog-pane:header .header-panel {
+    -fx-background-color: -sigfa-bg-subtle;
+}
+
+.dialog-pane:header .header-panel .label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sigfa-fg-default;
+}
+
+/* Panel de marca con imagen de fondo cargada por la institucion: la imagen ya lleva un velo oscuro o claro; si es
+   claro (.fondo-claro) las letras pasan a oscuras. Una sombra suave ayuda cuando la foto es muy irregular. */
+.login-brand-panel.con-fondo .brand-title,
+.login-brand-panel.con-fondo .brand-subtitle,
+.login-brand-panel.con-fondo .brand-tagline {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 6, 0.25, 0, 1);
+}
+.login-brand-panel.fondo-claro .brand-title { -fx-text-fill: #0b1220; }
+.login-brand-panel.fondo-claro .brand-subtitle { -fx-text-fill: #1c2433; }
+.login-brand-panel.fondo-claro .brand-tagline { -fx-text-fill: #2c3548; }
+.login-brand-panel.fondo-claro.con-fondo .brand-title,
+.login-brand-panel.fondo-claro.con-fondo .brand-subtitle,
+.login-brand-panel.fondo-claro.con-fondo .brand-tagline {
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.7), 6, 0.25, 0, 1);
+}

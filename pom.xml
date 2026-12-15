@@ -11,11 +11,11 @@
     <relativePath/>
   </parent>
 
-  <groupId>pe.edu.sgfa</groupId>
-  <artifactId>sgfa</artifactId>
+  <groupId>pe.edu.sigfa</groupId>
+  <artifactId>sigfa</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>jar</packaging>
-  <name>SGFA</name>
+  <name>SIGFA</name>
   <description>Sistema de Gestion de Fichas Academicas</description>
 
   <properties>
@@ -29,7 +29,7 @@
     <poi.version>5.3.0</poi.version>
     <tess4j.version>5.11.0</tess4j.version>
     <pdfbox.version>2.0.31</pdfbox.version>
-    <sgfa.mainClass>pe.edu.sgfa.RyeLauncher</sgfa.mainClass>
+    <sigfa.mainClass>pe.edu.sigfa.Launcher</sigfa.mainClass>
   </properties>
 
   <dependencies>
@@ -71,7 +71,7 @@
       <version>${javafx.version}</version>
       <classifier>${javafx.platform}</classifier>
     </dependency>
-
+    <!-- javafx.embed.swing.SwingNode (Fase 11: incrustar JRViewer, que es Swing, en la vista previa de la ficha). -->
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-swing</artifactId>
@@ -85,18 +85,22 @@
       <version>${jasperreports.version}</version>
     </dependency>
 
+    <!-- Fase 13: leer/generar plantillas .xlsx para la importacion masiva. -->
     <dependency>
       <groupId>org.apache.poi</groupId>
       <artifactId>poi-ooxml</artifactId>
       <version>${poi.version}</version>
     </dependency>
 
+    <!-- OCR (importar fichas/notas escaneadas): motor Tesseract local via
+         Tess4J/JNA, 100% offline, sin servicio en la nube (ver ADR 0001). -->
     <dependency>
       <groupId>net.sourceforge.tess4j</groupId>
       <artifactId>tess4j</artifactId>
       <version>${tess4j.version}</version>
     </dependency>
-
+    <!-- Rasteriza paginas de PDF a imagen antes de pasarlas a Tesseract
+         (que solo lee imagenes). Pura Java, sin librerias nativas propias. -->
     <dependency>
       <groupId>org.apache.pdfbox</groupId>
       <artifactId>pdfbox</artifactId>
@@ -111,7 +115,7 @@
   </dependencies>
 
   <build>
-    <finalName>sgfa</finalName>
+    <finalName>sigfa</finalName>
     <plugins>
       <plugin>
         <groupId>org.springframework.boot</groupId>
@@ -128,7 +132,7 @@
           </execution>
         </executions>
         <configuration>
-          <mainClass>${sgfa.mainClass}</mainClass>
+          <mainClass>${sigfa.mainClass}</mainClass>
         </configuration>
       </plugin>
 
@@ -137,13 +141,23 @@
         <artifactId>maven-shade-plugin</artifactId>
         <version>3.5.1</version>
         <executions>
-
+          <!--
+            spring-boot-starter-parent's pluginManagement preconfigures this
+            plugin's own "default" execution (id="default", phase="package")
+            with its own <transformers>/<filters> lists for the nested-jar
+            executable format we don't use. If our execution below reused
+            that same id, Maven would merge the two <configuration> blocks
+            element-by-element instead of replacing them, splicing our
+            transformers together with the parent's into invalid hybrids.
+            Disabling the inherited "default" execution and giving ours a
+            distinct id avoids the merge entirely.
+          -->
           <execution>
             <id>default</id>
             <phase>none</phase>
           </execution>
           <execution>
-            <id>shade-sgfa</id>
+            <id>shade-sigfa</id>
             <phase>package</phase>
             <goals>
               <goal>shade</goal>
@@ -151,10 +165,19 @@
             <configuration>
               <transformers>
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                  <mainClass>${sgfa.mainClass}</mainClass>
+                  <mainClass>${sigfa.mainClass}</mainClass>
                 </transformer>
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
-
+                <!--
+                  META-INF/spring.factories is a properties file, present in
+                  several Spring jars (and ours) with overlapping keys (e.g.
+                  EnvironmentPostProcessor). ServicesResourceTransformer only
+                  merges META-INF/services/*; without this, shade would keep
+                  only ONE jar's spring.factories and silently drop the rest.
+                  PropertiesMergingResourceTransformer merges values per key
+                  instead of naive concatenation, which would drop duplicate
+                  keys via java.util.Properties last-wins semantics.
+                -->
                 <transformer implementation="org.springframework.boot.maven.PropertiesMergingResourceTransformer">
                   <resource>META-INF/spring.factories</resource>
                 </transformer>

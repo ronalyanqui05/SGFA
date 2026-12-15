@@ -1,3 +1,7 @@
+-- Fase 2: tabla de auditoria. Es un log de solo insercion (append-only):
+-- a proposito no tiene updated_at ni una via de UPDATE/DELETE desde la
+-- aplicacion -- los registros de auditoria nunca se modifican ni se borran.
+
 CREATE TABLE auditoria (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario_id  INTEGER REFERENCES usuarios(id),

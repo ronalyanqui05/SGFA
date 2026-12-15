@@ -4,18 +4,35 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            fx:controller="pe.edu.sgfa.programa.ui.RacaCursosTabController">
+            fx:controller="pe.edu.sigfa.programa.ui.CursosTabController">
     <padding>
         <Insets top="12" right="12" bottom="12" left="12"/>
     </padding>
+    <top>
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <padding>
+                <Insets bottom="8"/>
+            </padding>
+            <Label text="Buscar:"/>
+            <TextField fx:id="busquedaField" promptText="Codigo, nombre, tipo o estado del curso" prefWidth="340"/>
+            <Label fx:id="conteoLabel"/>
+        </HBox>
+    </top>
     <center>
-
+        <!-- ScrollPane alrededor de la tabla, con fitToHeight ademas de
+             fitToWidth: asi la tabla SIEMPRE ocupa exactamente el alto
+             disponible (nunca crece sin limite ni queda mas chica de lo
+             necesario) y es su propia barra de desplazamiento vertical,
+             reforzada en sigfa.css para que quede visible al lado
+             derecho, la que deja bajar para ver el resto de los cursos. -->
         <ScrollPane fitToWidth="true" fitToHeight="true">
             <TableView fx:id="tabla">
                 <columns>
@@ -34,9 +51,9 @@
             <padding>
                 <Insets top="12"/>
             </padding>
-            <Button text="Nuevo" onAction="#racaOnNuevo"/>
-            <Button text="Editar" onAction="#racaOnEditar"/>
-            <Button text="Activar/Desactivar" onAction="#racaOnToggleActivo"/>
+            <Button text="Nuevo" onAction="#onNuevo"/>
+            <Button text="Editar" onAction="#onEditar"/>
+            <Button text="Activar/Desactivar" onAction="#onToggleActivo"/>
         </HBox>
     </bottom>
 </BorderPane>

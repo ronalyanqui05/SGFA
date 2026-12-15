@@ -1,3 +1,12 @@
+-- Fase 2: estudiantes y sus trayectorias academicas. Un estudiante puede
+-- tener mas de una trayectoria (p.ej. cambio de plan de estudios); el
+-- historial de trayectorias anteriores nunca se destruye.
+--
+-- Los datos personales pueden estar incompletos por tratarse de registros
+-- antiguos: solo nombres/apellido_paterno son obligatorios. codigo y dni
+-- son UNIQUE pero nullable (SQLite permite multiples NULL en una columna
+-- UNIQUE), para no bloquear el guardado de estudiantes sin esos datos.
+
 CREATE TABLE estudiantes (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
     codigo            TEXT UNIQUE,
@@ -15,7 +24,8 @@ CREATE TABLE estudiantes (
     created_at        TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at        TEXT NOT NULL DEFAULT (datetime('now'))
 );
-
+-- Soporta las busquedas de la Fase 6 (DNI, codigo, nombres, apellidos)
+-- rapidas incluso con miles de estudiantes.
 CREATE INDEX idx_estudiantes_apellidos_nombres ON estudiantes(apellido_paterno, apellido_materno, nombres);
 
 CREATE TABLE trayectorias_academicas (

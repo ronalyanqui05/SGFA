@@ -1,2 +1,5 @@
-sgfa:
+# Perfil "demo": reservado para carga de datos de ejemplo en una fase futura
+# (ver seccion 38 del pedido original: institucion/programa/estudiantes DEMO).
+# No implementa ninguna carga de datos todavia; solo declara el flag.
+sigfa:
   demo-mode: true
